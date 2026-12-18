@@ -1,0 +1,44 @@
+SELECT [db_name]                  = DB_NAME(d.[database_id])
+     , [schema_name]              = OBJECT_SCHEMA_NAME(d.[object_id], d.[database_id])
+     , [sp_name]                  = OBJECT_NAME(d.[object_id], d.[database_id])
+     , [cached_time]              = CAST(d.[cached_time] AS SMALLDATETIME)
+     , [last_execution_time]      = CAST(d.[last_execution_time] AS SMALLDATETIME)
+     , [execution_count]          = d.[execution_count]
+     , [total_elapsed_sec]        = CAST(d.[total_elapsed_time] / 1000000. AS DECIMAL(32, 4))
+     , [avg_elapsed_sec]          = CAST(d.[total_elapsed_time] / 1000000. / d.[execution_count] AS DECIMAL(32, 4))
+     , [last_elapsed_sec]         = CAST(d.[last_elapsed_time] / 1000000. AS DECIMAL(32, 4))
+     , [min_elapsed_sec]          = CAST(d.[min_elapsed_time] / 1000000. AS DECIMAL(32, 4))
+     , [max_elapsed_sec]          = CAST(d.[max_elapsed_time] / 1000000. AS DECIMAL(32, 4))
+     , [total_cpu_sec]            = CAST(d.[total_worker_time] / 1000000. AS DECIMAL(32, 4))
+     , [avg_cpu_sec]              = CAST(d.[total_worker_time] / 1000000. / d.[execution_count] AS DECIMAL(32, 4))
+     , [last_cpu_sec]             = CAST(d.[last_worker_time] / 1000000. AS DECIMAL(32, 4))
+     , [min_cpu_sec]              = CAST(d.[min_worker_time] / 1000000. AS DECIMAL(32, 4))
+     , [max_cpu_sec]              = CAST(d.[max_worker_time] / 1000000. AS DECIMAL(32, 4))
+     , [total_logical_reads]      = d.[total_logical_reads]
+     , [avg_logical_reads]        = CAST(d.[total_logical_reads] * 1. / d.[execution_count] AS DECIMAL(32, 0))
+     , [last_logical_reads]       = d.[last_logical_reads]
+     , [min_logical_reads]        = d.[min_logical_reads]
+     , [max_logical_reads]        = d.[max_logical_reads]
+     , [total_physical_reads]     = d.[total_physical_reads]
+     , [avg_physical_reads]       = CAST(d.[total_physical_reads] * 1. / d.[execution_count] AS DECIMAL(32, 0))
+     , [last_physical_reads]      = d.[last_physical_reads]
+     , [min_physical_reads]       = d.[min_physical_reads]
+     , [max_physical_reads]       = d.[max_physical_reads]
+     , [total_logical_writes]     = d.[total_logical_writes]
+     , [avg_logical_writes]       = CAST(d.[total_logical_writes] * 1. / d.[execution_count] AS DECIMAL(32, 0))
+     , [last_logical_writes]      = d.[last_logical_writes]
+     , [min_logical_writes]       = d.[min_logical_writes]
+     , [max_logical_writes]       = d.[max_logical_writes]
+     , [total_spills]             = d.[total_spills]
+     , [avg_spills]               = CAST(d.[total_spills] * 1. / d.[execution_count] AS DECIMAL(32, 0))
+     , [last_spills]              = d.[last_spills]
+     , [min_spills]               = d.[min_spills]
+     , [max_spills]               = d.[max_spills]
+     , [total_num_physical_reads] = d.[total_num_physical_reads]
+     , [avg_num_physical_reads]   = CAST(d.[total_physical_reads] * 1. / d.[execution_count] AS DECIMAL(32, 0))
+     , [last_num_physical_reads]  = d.[last_num_physical_reads]
+     , [min_num_physical_reads]   = d.[min_num_physical_reads]
+     , [max_num_physical_reads]   = d.[max_num_physical_reads]
+FROM sys.dm_exec_procedure_stats AS d WITH (NOLOCK)
+WHERE d.[object_id] > 0
+    AND d.database_id <> 4
